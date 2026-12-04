@@ -1,0 +1,16 @@
+{
+  "name": "chroniques-du-neant",
+  "version": "0.66.0",
+  "private": true,
+  "description": "Roguelike deckbuilder coopératif",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js && node test_v07.js && node test_signal.js && node test_v08.js && node test_v09.js && node test_v010.js && node test_v011.js && node test_v012.js && node test_v013.js && node test_v014.js && node test_v015.js && node test_v016.js && node test_v017.js && node test_v018.js && node test_v019.js && node test_accounts.js && node test_social.js && node test_v022.js && node test_v023.js && node test_v025.js && node test_v026.js && node test_v027.js && node test_v028.js && node test_v029.js && node test_v030.js && node test_v031.js && node test_v032.js && node test_v033.js && node test_v034.js && node test_v035.js && node test_v036.js && node test_v037.js && node test_v038.js && node test_v039.js && node test_v040.js && node test_v041.js && node test_v042.js && node test_v043.js && node test_v044.js && node test_v045.js && node test_v046.js && node test_v047.js && node test_v048.js && node test_v049.js && node test_v050.js && node test_v051.js && node test_v052.js && node test_v053.js && node test_v054.js && node test_v055.js && node test_v055_net.js && node test_v056.js && node test_v057.js && node test_v058.js && node test_v059.js && node test_v060.js && node test_v061.js && node test_v062.js && node test_v063.js && node test_v064.js && node test_v065.js && node test_v066.js",
+    "build:local": "node build_local.js",
+    "play": "node local-start.js",
+    "start:internet": "node hosted-start.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

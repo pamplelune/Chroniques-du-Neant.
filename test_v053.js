@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {createEngine,CONSUMABLES,inventoryCanAdd}=require('./engine');
+const e=createEngine({actRelics:false}),g=e.startGame(['guardian','cleric'],false,1234),[a,b]=g.players;
+assert.deepEqual(a.items,['vitality']);assert.notEqual(a.items,b.items);
+a.hp=20;assert(e.roomAction(a.id,'useItem','vitality'));assert.equal(a.hp,32);assert(!e.roomAction(a.id,'useItem','vitality'));assert.deepEqual(b.items,['vitality']);
+a.items=['barrier','energy','mastery'];a.block=0;a.en=3;a.classResource=1;
+assert(e.roomAction(a.id,'useItem','barrier'));assert.equal(a.block,12);assert.equal(a.masterySources.block[0].pid,a.id);assert(e.roomAction(a.id,'useItem','energy'));assert.equal(a.en,4);assert(e.roomAction(a.id,'useItem','mastery'));assert.equal(a.classResource,3);assert.equal(a.items.length,0);
+a.items=['focus','inspiration'];a.conc=1;assert(e.roomAction(a.id,'useItem','focus'));assert.equal(a.conc,3);let n=a.hand.length;assert(e.roomAction(a.id,'useItem','inspiration'));assert.equal(a.hand.length,n+2);
+a.items=['barrier'];g.ready=[a.id];assert(!e.roomAction(a.id,'useItem','barrier'));g.ready=[];a.down=true;assert(!e.roomAction(a.id,'useItem','barrier'));a.down=false;
+g.phase='reward';a.rewardDone=false;b.rewardDone=false;a.itemReward='focus';a.rewardOptions=[];assert(e.roomAction(a.id,'claimItem','focus'));assert(!e.roomAction(a.id,'claimItem','focus'));assert(e.giveReward(a.id,'skip'));
+g.phase='merchant';a.roomDone=false;a.shopItems=['energy','mastery'];a.gold=100;assert(e.roomAction(a.id,'buyItem','energy'));assert.equal(a.gold,76);assert.equal(a.items.length,3);assert(!e.roomAction(a.id,'buyItem','mastery'));assert(e.roomAction(a.id,'discardItem','barrier'));assert(e.roomAction(a.id,'buyItem','mastery'));assert(!e.roomAction(a.id,'buyItem','energy'));assert(!e.roomAction(a.id,'buyItem','__proto__'));
+const r=createEngine();r.setState(JSON.parse(JSON.stringify(g)));assert.deepEqual(r.getState().players[0].items,a.items);assert(!inventoryCanAdd(a,'energy'));
+const old=JSON.parse(JSON.stringify(g));delete old.consumablesVersion;delete old.players[0].items;r.setState(old);assert(!r.roomAction(a.id,'buyItem','energy'));
+const x=createEngine({actRelics:false}),h=x.startGame(['guardian'],false,5678),p=h.players[0];h.roomWins=2;h.enemies=h.enemies.slice(0,1);h.enemies[0].hp=1;h.enemies[0].block=0;p.hand=['heavy'];p.en=3;assert(x.queueCard(p.id,0,h.enemies[0].id));assert.equal(h.phase,'reward');assert(Object.hasOwn(CONSUMABLES,p.itemReward));assert(x.roomAction(p.id,'claimItem',p.itemReward));assert.equal(p.items.length,2);
+console.log('PASS V0.53 : inventaire, six effets, phase et propriétaire, récompense, achats, limites et sauvegarde.');

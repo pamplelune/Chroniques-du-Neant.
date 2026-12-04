@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('REJOINDRE.html','utf8');const fn=html.slice(html.indexOf('function parseGameLink('),html.indexOf('const $=id=>'));
+const parse=vm.runInNewContext(fn+'\nparseGameLink',{URL,Error});
+for(const link of ['https://example.com/','https://example.com/invitation?salon=ABCDEF12','https://example.com/?arene=DEADBEEF','http://192.168.1.3:12345/'])assert.equal(parse(link).href,link);
+for(const link of ['http://example.com/','https://user:pass@example.com/','http://localhost:8080/','http://127.0.0.1:8080/','javascript:alert(1)','https://example.com/invitation','https://example.com/?salon=abc','https://example.com/?salon=ABCDEF12&arene=DEADBEEF','https://example.com/?password=secret','https://example.com/other'])assert.throws(()=>parse(link),link);
+assert.equal(parse('https://example.com/invitation?salon=ABCDEF12').origin,'https://example.com');
+assert.match(html,/localStorage\.setItem\(storageKey,u\.origin\)/);assert.match(html,/id="hostPanel" hidden/);assert.match(html,/id="ready"/);
+const batch=fs.readFileSync('JOUER.bat','utf8');assert.match(batch,/choice \/C 1234 /);assert.match(batch,/call "%~dp0REJOINDRE\.bat"/);assert.match(batch,/MENU_AVANCE\.bat/);assert.match(batch,/node server\.js/);assert.match(fs.readFileSync('JOUER_EN_LIGNE.bat','utf8'),/REJOINDRE\.html/);assert.match(fs.readFileSync('invitation.js','utf8'),/Internet \(sans VPN\)/);
+console.log('PASS V0.66 : parcours Internet, validation des liens, adresse seule memorisee, menu simplifie et options avancees.');

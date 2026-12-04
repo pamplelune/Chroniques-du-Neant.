@@ -1,0 +1,34 @@
+Ouvrez JOUER_EN_LIGNE.bat (ou REJOINDRE.html) pour utiliser l'assistant visuel.
+Ce document est le guide technique de secours.
+
+CHRONIQUES DU NEANT V0.66 — JOUER SUR DES WIFI DIFFERENTS
+
+Le mode Internet utilise un serveur commun heberge en HTTPS, pas votre PC.
+Aucun VPN, changement de box ou modification de pare-feu n'est necessaire.
+Demandez a un adulte responsable de gerer l'hebergement et les acces.
+
+INSTALLATION UNIQUE PAR LE RESPONSABLE
+1. Creer un depot GitHub prive contenant les fichiers de ce dossier (pas le dossier parent).
+   Ne pas importer data/, .env, les sauvegardes ni les mots de passe.
+2. Sur Render, creer un Blueprint depuis ce depot (render.yaml est fourni).
+   Choisir uniquement le plan gratuit si voulu. Verifier les conditions et limites avant validation.
+3. Le service utilise npm run start:internet, qui exige CHRONIQUES_ACCESS_CODE.
+   Le Blueprint genere un code aleatoire ; le responsable peut le lire dans les variables d'environnement.
+   Ne jamais le placer dans GitHub, les URL ou les fichiers du jeu.
+4. Communiquer l'adresse HTTPS du service et le code uniquement aux amis connus.
+   Le navigateur demande un utilisateur (amis) et le code secret du groupe.
+5. Ouvrir le jeu, creer un salon Serveur central ou une arene et partager son lien.
+   Les invites ouvrent ce lien HTTPS et saisissent le code de groupe si necessaire.
+   Aucun JOUER.bat ni Node.js sur leurs ordinateurs.
+
+LIMITES
+Le serveur n'est pas deploye par ce ZIP. Aucun lien Internet reel n'est encore fourni.
+Le plan gratuit Render s'endort apres 15 minutes sans trafic et peut redemarrer.
+Les comptes, sauvegardes serveur et parties peuvent alors disparaitre (stockage ephemere).
+Ne pas utiliser ce serveur gratuit pour des sauvegardes importantes. Les comptes locaux
+restent distincts. Un stockage persistant gere par le responsable est necessaire a terme.
+L'adresse HTTPS est accessible publiquement, mais le jeu est protege par un code partage.
+Ce code ne remplace pas les comptes individuels. Utilisez des mots de passe propres au jeu.
+Le serveur ne permet pas de reprise de partie apres redemarrage. Aucun audit de securite complet.
+
+Documentation : https://render.com/docs/blueprint-spec et https://render.com/docs/free

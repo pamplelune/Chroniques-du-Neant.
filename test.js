@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{createEngine}=require('./engine.js');
+const PORT=18763,base='http://127.0.0.1:'+PORT;
+const srv=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:String(PORT)},stdio:'ignore'});
+async function post(route,body){let r=await fetch(base+'/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return [r.status,await r.json()]}
+const state=async p=>(await post('state',p))[1];
+let id=0;const action=(p,s,type,extra={})=>({...p,type,requestId:'test-'+(++id),context:s?{phase:s.phase,depth:s.depth,turn:s.turn,windowId:s.windowId}:null,...extra});
+async function main(){for(let i=0;i<60;i++){try{if((await fetch(base+'/health')).ok)break}catch{}await new Promise(r=>setTimeout(r,80))}
+const [a,h]=await post('create',{cls:'guardian',scale:true});assert.equal(a,200);const [b,j]=await post('join',{cls:'shadow',code:h.code});assert.equal(b,200);assert.equal(j.code,h.code);assert.equal((await post('action',action(j,null,'start')))[0],400);assert.equal((await post('action',action(h,null,'start')))[0],200);
+let s=(await state(h)).state;assert.equal(s.players.length,2);assert.equal(s.phase,'actRelic');assert.equal(s.actRelicOptions.length,3);assert.equal((await post('action',action(h,s,'vote',{id:'invalid'})))[0],400);let pick=s.actRelicOptions[0];assert.equal((await post('action',action(h,s,'vote',{id:pick})))[0],200);assert.equal((await post('action',action(j,s,'vote',{id:s.actRelicOptions[1]})))[0],200);s=(await state(h)).state;assert.equal(s.phase,'plan');assert.equal(s.relics[0].id,pick);assert.equal((await state(j)).state.depth,1);assert.equal((await post('state',{code:h.code,token:'invalid'}))[0],400);
+// Concurrent cards/ready actions use the same context rather than a global state version.
+let first=action(h,s,'ready');let r=await Promise.all([post('action',first),post('action',action(j,s,'ready'))]);assert(r.every(x=>x[0]===200));assert.equal((await post('action',first))[1].duplicate,true);s=(await state(h)).state;
+if(s.phase==='react'){for(let i=0;i<5&&s.phase==='react';i++){let eligible=s.players.find(p=>!p.down&&!s.reactPassed.includes(p.id)&&p.conc>0&&p.hand.some(id=>require('./engine').C[id]?.react));assert(eligible);let who=eligible.id==='p1'?h:j;assert.equal((await post('action',action(who,s,'ready')))[0],200);s=(await state(h)).state;}}
+let t=(await state(j)).state;assert.equal(t.turn,2);assert.equal(t.phase,'plan');assert.equal((await post('action',action(h,{...t,turn:1},'ready')))[0],400);assert.equal((await fetch(base+'/assets/forest.webp')).status,200);assert.equal((await fetch(base+'/assets/guardian.svg')).headers.get('content-type'),'image/svg+xml');assert.equal((await fetch(base+'/package.json')).status,404);
+let prev=0;for(let n=1;n<=4;n++){let e=createEngine({legacyCampaign:true});e.startGame(Array(n).fill('guardian'));let d=e.difficulty();assert(d.hp>prev);prev=d.hp;let g=e.getState();g.depth=11;assert(e.difficulty().hp>d.hp);assert(e.difficulty().dmg>d.dmg)}let e=createEngine({legacyCampaign:true});e.startGame(['guardian','shadow'],false);assert.equal(e.difficulty().hp,1);assert.equal(e.difficulty().dmg,1);
+console.log('PASS : salon à 2 joueurs, actions concurrentes, reconnexion par jeton, validation, doublons, changement de phase, ressources graphiques, difficulté.');}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>srv.kill());

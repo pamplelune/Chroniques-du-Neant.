@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {createEngine,C,CLASS,roomEventOptions,ROOM_EVENTS}=require('./engine');
+for(const [cls,id,key,amount,team] of [['guardian','steadfastOath','damage',1,false],['shadow','venomCovenant','poison',1,true],['arcanist','astralBulwark','block',1,true],['cleric','radiantPact','heal',1,true]]){
+ const eng=createEngine({legacyCampaign:true,actRelics:false}),g=eng.startGame([cls,'guardian'],false,74),p=g.players[0];p.hand=[id];p.en=3;p.deck.push(id);assert(CLASS[cls].pool.includes(id));assert(eng.queueCard(p.id,0));assert(p.exhausted.includes(id));assert.equal(p.powers[key],amount);assert.equal(g.players[1].powers[key]||0,team?amount:0);assert(C[id+'+']);assert(fs.existsSync('assets/card-'+id.toLowerCase()+'.svg'));
+}
+function room(type){const eng=createEngine({legacyCampaign:true,actRelics:false}),g=eng.startGame(['guardian','cleric'],false,87);g.phase='event';g.roomEvent=type;g.players.forEach(p=>{p.roomDone=false;p.gold=40;p.hp=10;p.shopCards=['heavy']});return {eng,g,p:g.players[0]};}
+for(const [type,action,verify] of [['traveler','heal',p=>assert.equal(p.hp,22)],['fountain','eventVitality',p=>{assert.equal(p.gold,15);assert.equal(p.max,94);assert.equal(p.hp,14)}],['archive','eventLearn',p=>{assert.equal(p.gold,25);assert.equal(p.deck.at(-1),'heavy')}],['archive','eventUpgrade',p=>assert(p.deck[0].endsWith('+'))],['caravan','eventTrade',p=>{assert.equal(p.gold,25);assert.equal(p.hp,35)}],['caravan','eventReward',p=>assert.equal(p.gold,75)]]){let {eng,g,p}=room(type);assert(!eng.roomAction(p.id,'bogus'));assert(eng.roomAction(p.id,action));verify(p);assert(!eng.roomAction(p.id,action));let restored=createEngine({legacyCampaign:true});restored.setState(JSON.parse(JSON.stringify(g)));assert.equal(restored.getState().roomEvent,type);}
+{let {eng,g,p}=room('fountain');p.gold=0;assert(roomEventOptions(g,p).choices.find(x=>x.action==='eventVitality').disabled);assert(!eng.roomAction(p.id,'eventVitality'));assert(!eng.roomAction(p.id,'gold'));assert(eng.roomAction(p.id,'eventWater'));assert.equal(p.hp,30);}
+{let {g,p}=room('traveler');delete g.roomEvent;assert.equal(roomEventOptions(g,p).name,ROOM_EVENTS.traveler.name)}
+assert(fs.readFileSync('index.html','utf8').includes('settingsTop'));assert(fs.readFileSync('style.css','utf8').includes('data-high-contrast=true'));
+console.log('PASS V0.28 : pouvoirs, effets collectifs, rencontres, coûts, sauvegardes et réglages.');

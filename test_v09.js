@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),{createEngine,C,CLASS,checkpointMatches}=require('./engine');
+let e=createEngine({legacyCampaign:true,actRelics:false}),g=e.startGame(['guardian','shadow','arcanist','cleric'],true,73),[p,q,r,s]=g.players;let enemy=g.enemies[0];enemy.hp=enemy.max=1000;for(let x of g.players){x.hand=[];x.en=20;x.conc=0};r.hand=['frostSeal','firebolt'];p.hand=['heavy'];q.hand=['venom'];s.hand=['holySeal','dawn'];
+assert(e.queueCard('p3',0,enemy.id));assert.equal(enemy.freeze,1);let hp=enemy.hp;assert(e.queueCard('p1',0,enemy.id));assert.equal(enemy.hp,hp-13);assert.equal(enemy.freeze,0);
+assert(e.queueCard('p2',0,enemy.id));assert.equal(enemy.poison,2);hp=enemy.hp;assert(e.queueCard('p3',0,enemy.id));assert.equal(enemy.hp,hp-10);assert.equal(enemy.poison,0);
+p.hp=40;assert(e.queueCard('p4',0,null));assert.equal(p.blessed,1);assert(e.queueCard('p4',0,null));assert.equal(p.hp,50);assert.equal(s.blessed,0);assert.equal(p.blessed,1);
+assert(checkpointMatches(g,['guardian','shadow','arcanist','cleric']));assert(!checkpointMatches(g,['shadow','guardian','arcanist','cleric']));let copy=JSON.parse(JSON.stringify(g));let f=createEngine({legacyCampaign:true,actRelics:false});f.setState(copy);assert.deepEqual(f.getState(),g);
+for(let x of g.players)x.conc=0;e.endPrep();assert.equal(g.turn,2);assert(g.cardEvents.some(x=>x.enemy&&x.targets.length));assert.equal(new Set(g.cardEvents.map(x=>x.id)).size,g.cardEvents.length);
+for(let id of ['bulwark','shieldCharge','rally','venomCloud','expose','shadowFlurry','frostSeal','flameWave','storm','holySeal','dawn','radiant']){assert(C[id]&&C[id+'+']);assert(Object.values(CLASS).some(c=>c.pool.includes(id)))}
+console.log('PASS V0.9 : cartes, combos, sauvegarde sérialisable, compatibilité du groupe, événements ennemis.');

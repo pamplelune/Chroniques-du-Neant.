@@ -1,0 +1,216 @@
+V0.66 — Pour jouer depuis plusieurs domiciles sans VPN, suivre INTERNET.txt. Sur un hébergement HTTPS, utiliser npm run start:internet avec CHRONIQUES_ACCESS_CODE obligatoire. Les instructions historiques ci-dessous ne décrivent pas ce nouveau mode.
+
+V0.42 — 9 décors vectoriels originaux (3 mondes × combat/élite/boss), sélection purement visuelle selon la salle, HUD compact PC et décors simplifiés dans les paramètres. Aucun changement de règles, de protocole réseau, de stockage des comptes ni de logique de lancement V0.41.
+
+V0.41 — Windows : JOUER.bat choisit un port via PORT=0 puis conserve le port vérifié si disponible. Écoute IPv4 locale explicite et vérification de l’identité de chaque démarrage avant création du raccourci. Ne jamais utiliser 8080 par défaut sous Windows : Steam CEF peut occuper ce port. JOUER_SECOURS.bat force un nouveau port. Les anciennes indications de lancement ci-dessous sont historiques. npm start reste le mode serveur réseau / hébergement.
+
+V0.40 — Les lanceurs Windows appellent directement node server.js avec CHRONIQUES_DIRECT=1. Le serveur crée OUVRIR_LE_JEU.url après écoute effective. Ouvrir ce raccourci ou copier l’adresse JEU PRET dans le navigateur. Aucun processus enfant ni contrôle HTTP bloquant. Le port 8080 est préféré, avec repli sur un port libre. Les instructions anciennes ci-dessous sont historiques.
+
+V0.36 — COMPTES : sur Windows, extraire le ZIP puis double-cliquer sur LANCER_SERVEUR.bat. Node.js 20+ est requis. Le navigateur doit ouvrir http://localhost:8080 ; conserver la console ouverte. Le fichier HTML autonome est hors ligne et ne possède pas de comptes serveur. Pour jouer avec des amis à distance, héberger le même serveur en HTTPS et utiliser son adresse commune. Ne pas supprimer le dossier data/ : il contient la base des comptes. Une mise à jour doit conserver ce dossier ou ACCOUNT_DATA_DIR.
+
+LES CHRONIQUES DU NÉANT — V0.19
+
+1. JOUER SANS INTERNET
+Extraire le ZIP puis ouvrir index.html dans un navigateur. Les scripts et illustrations doivent rester dans leur dossier. Le mode local simule 1 à 4 aventuriers sur un même ordinateur. La version HTML autonome fournie séparément ne nécessite pas d'extraction.
+
+2. JOUER À DISTANCE : INTERNET, PAS LE MÊME WI-FI
+Le projet est désormais prévu pour être publié comme une application web HTTPS. Le serveur Node.js reçoit les actions et calcule l'état commun. Le premier joueur à créer un salon en est le chef (il choisit quand démarrer). C'est le serveur, et non le navigateur de ce joueur, qui calcule et valide le combat. Ce choix évite les problèmes de connexion directe entre box Internet. Ce n'est pas du WebRTC P2P.
+
+Installation sur un hébergeur :
+- Créer un dépôt Git contenant le contenu de ce dossier (package.json, server.js, index.html, scripts, style.css, assets/, etc.).
+- Déployer le dépôt comme service web Node.js avec un hébergeur qui fournit une adresse publique HTTPS. render.yaml est un exemple de configuration Render ; Dockerfile est fourni pour les hébergeurs compatibles Docker.
+- Commande de démarrage : npm start. Le serveur utilise la variable PORT de l'hébergeur, ou 8080 en local. Vérification de santé : /health. Utiliser une seule instance serveur (les salons sont en mémoire).
+- Une fois le service démarré, ouvrir l'adresse HTTPS fournie par l'hébergeur. Ce projet n'est pas déjà hébergé : aucun lien Internet public n'a été créé dans cette livraison. Les tarifs et conditions dépendent de l'hébergeur.
+- Créer un salon, puis partager le lien d'invitation ou l'adresse du site + code du salon. Les invités ouvrent le lien sur leur navigateur, choisissent leur classe, cliquent sur Rejoindre. L'hôte lance l'expédition. Chacun utilise sa propre connexion Internet ; aucune redirection de port chez les joueurs n'est nécessaire.
+- Un rafraîchissement de la même page dans le même onglet permet de récupérer sa session si le serveur et le salon existent encore.
+
+3. ESSAI EN LOCAL AVEC LE SERVEUR
+Installer Node.js 20 ou plus récent, puis lancer LANCER_SERVEUR.bat (Windows) ou npm start depuis ce dossier. Ouvrir http://localhost:8080. Cet essai ne publie PAS le jeu sur Internet. Pour le multijoueur à distance, suivre la section 2. Ne pas ouvrir directement un port HTTP de sa box Internet.
+
+4. CONTENU ET TESTS
+- 4 classes, 3 actes, 7 ennemis dont 3 boss, cartes, reliques et progression de difficulté.
+- Décor de forêt généré par IA et compressé en WebP ; 19 illustrations SVG originales (portraits, cartes et décors vectoriels). Pas d'images récupérées sur des sites tiers.
+- Tests automatisés : npm test. Vérifient deux clients HTTP, droits de lancement, actions concurrentes, identifiants de requête, passage de phase, accès par jeton, difficulté et ressources graphiques. Le test complet en navigateur n'a pas été réalisé (navigation bloquée dans l'environnement de test).
+- Limites : salons temporaires en mémoire (expirent après 4 heures sans activité ; redémarrage du serveur = perte du salon), aucune migration d'hôte ni sauvegarde durable ; un joueur déconnecté peut bloquer la progression jusqu'à son retour. Pas d'authentification de comptes, pas de tests sur deux réseaux physiques distincts ni de déploiement public effectué. L'équilibrage reste à valider par des parties humaines.
+
+NOUVEAUTÉS V0.8
+- Carte générée par graine (39 étapes, 3 actes : dix combats, deux étapes de préparation puis un boss par acte), chemins interconnectés, salles non-combat distinctes.
+- Or individuel, marchand (35 or/carte, 25 or/retrait), forge (20 or, une amélioration par visite), événements et neuf spécialisations après le premier boss.
+- Mode Joueur hôte (WebRTC) : le créateur du salon calcule la partie dans son navigateur. Le serveur Node.js héberge les fichiers et échange uniquement les messages de signalisation dans ce mode. Les invités reçoivent l'état et soumettent des actions via RTCDataChannel.
+- Déployer le serveur sur une instance HTTPS publique (voir instructions ci-dessus) reste nécessaire. Tous les joueurs ouvrent la même URL, choisissent une classe, créent/rejoignent le salon. L'hôte doit attendre que tous soient connectés puis lancer la partie. Il n'y a pas de serveur public fourni.
+- STUN est configuré. Certaines connexions Internet nécessitent un relais TURN : configurer TURN_URL, TURN_USERNAME, TURN_CREDENTIAL sur l'instance (utiliser des identifiants limités et temporaires en production). Le mode serveur central reste un secours, à choisir à la création du salon. Les invités rejoignent le mode choisi par le créateur.
+- P2P : aucun transfert d'hôte ni restauration après actualisation ; ne pas fermer ou actualiser la page pendant la partie. Le mode serveur central conserve la reconnexion de la V0.6.
+- Tests automatisés : moteur, signalisation, mode central. La connexion WebRTC réelle entre deux navigateurs distants et l'équilibrage en partie complète restent à tester.
+
+V0.8 — Les cartes se résolvent immédiatement dans le moteur, puis une fenêtre de réaction s'ouvre uniquement si une réaction est jouable. Le passage est individuel en ligne et chaque carte jouée émet un événement d'animation synchronisé. Une fenêtre peut aussi s'ouvrir avant le tour ennemi. Le joueur hôte ou le serveur valide les actions.
+Sauvegarde automatique et variantes de départ : mode local uniquement, stockage du navigateur. Les salons P2P ne persistent pas après le départ de l'hôte.
+Les trésors proposent des reliques personnelles optionnelles ; le miroir maudit réduit les PV max de 5 en échange de dégâts supplémentaires.
+
+V0.9 — 12 cartes inédites, trois combos (givre/attaque physique, feu/poison, bénédiction/carte puissante), animations d’actions ennemies synchronisées. Les sauvegardes locales V0.8 restent compatibles.
+Sauvegarde P2P : le navigateur du joueur hôte enregistre automatiquement le dernier état. Pour reprendre après fermeture, créer un nouveau salon WebRTC sur le même navigateur et la même adresse du site, faire rejoindre les mêmes classes dans le même ordre et cliquer « Reprendre la sauvegarde P2P ». Une seule sauvegarde est conservée ; démarrer une nouvelle partie la remplace. Pas de restauration du même salon, pas de migration d’hôte, pas de sauvegarde serveur durable. Les invités ne sont pas authentifiés par compte.
+
+V0.10 — 57 cartes de base, leurs améliorations, 3 raretés, 8 nouvelles cartes de haut niveau, 3 ennemis inédits (10 au total), mécaniques distinctes pour les phases II des boss, codex de recherche et illustrations vectorielles individuelles, impacts et particules. Les tirages de récompenses sont déterministes selon la graine et plus généreux après les boss. Les sauvegardes V0.8/V0.9 gardent leurs identifiants. Le HTML autonome est réservé au mode local ; utiliser le ZIP hébergé en HTTPS pour le P2P distant. Équilibrage et connexion WebRTC réelle à confirmer.
+
+V0.12 — Jauge unique PV/blocage (bleue pour le blocage, rouge pour les PV), valeur de blocage exacte même au-delà des PV max. Animations unifiées : cartes d’action, flèches, mouvement, impacts séparés PV/blocage pour les deux camps. Les animations finales précèdent l’affichage des récompenses. Les sauvegardes précédentes restent compatibles.
+
+V0.12 — Interface tactique
+HUD compact, compteurs de ressources, intentions chiffrées, raisons des cartes indisponibles, ciblage explicite (Échap annule). Le journal est repliable. Les héros à terre ne sont plus sélectionnés automatiquement en mode local. Le fichier HTML autonome contient tous les visuels. Tests : npm test ; test_v012.js simule le rendu de l’interface sans navigateur réel.
+
+V0.14 — Champ de bataille commun : deux camps opposés sur ordinateur, disposition verticale sur petit écran, décor spécifique à chaque acte, silhouettes vectorielles existantes, jauges et intentions conservées. Touches 1 à 9 pour jouer/sélectionner les cartes, Échap pour annuler le ciblage. Animations des héros et monstres plus amples. Aucun changement de règles, de format de sauvegarde ou de protocole réseau.
+
+V0.14 — 14 silhouettes transparentes dérivées des illustrations existantes, effets visuels par élément, aide tactile et clavier sur les altérations, correction de la durée de Faiblesse appliquée aux héros. Les règles de ciblage et la résolution immédiate sont conservées.
+
+V0.15 — Le poison et la brûlure des ennemis infligent leurs dégâts avant toute action ennemie. Un ennemi vaincu ne joue pas. Le blocage ne réduit pas ces dégâts. Si tous les ennemis sont vaincus, la victoire est immédiate. Les altérations des héros conservent leur timing.
+
+V0.16 — Poison sans décroissance naturelle, valeurs réduites et huit pouvoirs (une utilisation par exemplaire et par combat). Les pouvoirs reviennent dans la pioche du combat suivant.
+
+V0.17 — Choix gratuit d’une des trois reliques collectives au début de chaque acte. Vote de tous les membres en ligne, départage par l’hôte. Neuf nouvelles reliques de départ, conservées jusqu’à la fin de l’expédition. Les options et votes sont inclus dans la sauvegarde. Les anciens tests du moteur isolent les combats sans bénédictions ; le nouveau test valide le parcours réel.
+
+V0.19 — Prévisions des effets immédiats calculées sur une copie de la partie, selon la cible, les blocages, les altérations et les pouvoirs. Elles peuvent changer si un autre joueur agit entre-temps. Le HUD permet de consulter le deck, la pioche (sans révéler son ordre), la défausse et les pouvoirs joués. Les fenêtres des piles sont des instantanés au moment de leur ouverture. Aucun changement de sauvegarde ni de protocole réseau.
+
+V0.19 — Maîtrise : XP par classe dans le stockage local du navigateur, dégâts réels, blocages absorbés et soins effectifs. Les variantes de départ se choisissent en mode local ; en ligne la progression du héros contrôlé est enregistrée sur son navigateur. Cadres cosmétiques équipables localement. Pas de compte cloud ni de validation anti-triche de la progression.
+
+V0.20 — COMPTES
+- Depuis http://localhost:8080 ou le site HTTPS hébergé, bouton Compte : inscription par pseudo et mot de passe (10 caractères minimum), connexion et déconnexion. Aucun e-mail requis. Le HTML autonome est réservé au mode invité.
+- La maîtrise des quatre classes et les cadres sont synchronisés avec le serveur. Les statistiques sont fusionnées par identifiant d'expédition pour éviter les doubles gains et préserver les gains de plusieurs appareils. L'XP des modes local/P2P est déclarée par le client : ce n'est pas un système anti-triche. Pas de récupération de mot de passe ni de transfert de profil invité automatique. Les expéditions restent locales à chaque appareil et compte.
+- Les mots de passe sont hachés avec scrypt et un sel individuel, jamais stockés en clair. Les cookies de session sont HttpOnly, SameSite=Strict, Secure en production (NODE_ENV=production). Les sessions expirent après 7 jours ou au redémarrage du serveur. Limitation des tentatives de connexion.
+- IMPORTANT : configurer ACCOUNT_DATA_DIR vers un volume persistant, inscriptible par Node.js, et sauvegarder le fichier accounts.json. Sans volume durable, un redéploiement peut effacer les comptes. Utiliser une seule instance et HTTPS en production. Ne jamais publier le répertoire data/ sur Git ou servir ses fichiers. Aucun hébergement public n'est inclus.
+
+V0.21 — AMIS ET INVITATIONS
+- Connectez-vous sur la même instance, puis ouvrez Amis. Ajoutez un ami via son pseudo exact ; il doit accepter la demande. Actualisez le menu pour recevoir les nouvelles demandes.
+- Créez un salon en étant connecté à votre compte. Le créateur peut inviter ses amis acceptés via le menu Amis. L'invitation expire après 10 minutes ou lorsque le salon devient inaccessible. Le destinataire sélectionne l'invitation, choisit sa classe et clique Rejoindre dans le menu principal.
+- Aucun annuaire public, chat ou partage d'adresse personnelle. Les codes restent partageables comme dans les versions précédentes ; une invitation ne verrouille pas le salon aux seuls amis. Relations stockées dans accounts.json ; sauvegarde persistante nécessaire. Les statistiques personnelles sont consultables depuis Compte.
+
+V0.22 — SAUVEGARDES CLOUD ET SUCCÈS
+- Connectez-vous sur le même serveur depuis vos appareils. Le bouton Sauvegarde propose un emplacement cloud par compte. Envoyer au compte copie la dernière sauvegarde locale d'une expédition en cours (et non celle d'un salon multijoueur). La récupération est disponible au menu principal ; elle remplace la sauvegarde locale uniquement après confirmation, puis utilisez Reprendre la sauvegarde locale.
+- Le serveur vérifie la session, l'identité du compte, une validation structurelle de la sauvegarde et le numéro de révision. Si un autre appareil a modifié la sauvegarde, actualisez avant de confirmer un nouvel envoi. Les sauvegardes restent des données client, non validées contre la triche. Aucun transfert automatique.
+- Le menu Succès affiche 14 objectifs calculés à partir des statistiques cumulées des quatre classes. Les cadres Émeraude (niveau 12), Astral (16) et Néant (20) sont équipables dans Maîtrise et synchronisés par le compte. Aucun bonus permanent de puissance.
+- Le serveur doit utiliser un volume persistant. Le fichier HTML autonome conserve les succès et les cadres en local, mais ne se connecte pas au cloud.
+
+V0.23 — MAÎTRISE EN LIGNE
+- Dans le menu coopératif, choisissez votre classe, puis le deck classique ou la compétence alternative (niveau 2 ou 5). Les compétences alternatives remplacent une carte de départ, sans augmenter la taille du deck. Elles nécessitent un compte connecté et une maîtrise synchronisée. Le serveur vérifie le niveau avant l'entrée dans le salon. Les deux modes réseau transmettent ce choix au moteur. Une reprise P2P conserve le deck de la sauvegarde, pas le nouveau choix.
+- Les montées de niveau obtenues en combat déclenchent une notification temporaire qui indique les nouveaux déblocages sans interrompre la partie. Les 14 succès, cadres de maîtrise jusqu'au niveau 20 et sauvegardes cloud de la V0.22 sont conservés.
+- Les tests réseau portent sur le serveur et la signalisation, pas sur une connexion WebRTC réelle entre deux domiciles. La progression déclarée par les clients reste non protégée contre la triche. Aucun serveur public n'est inclus.
+
+V0.25 — PERSONNALISATION
+Choisir Homme, Femme ou Non binaire pour chaque héros et sélectionner librement une des deux illustrations. Les choix sont purement cosmétiques, sans effet sur la classe, et conservés dans les expéditions locales, les sauvegardes et les salons. Les anciennes sauvegardes affichent un genre non précisé.
+
+V0.26 — RESSOURCES DE CLASSE
+Garde, Combo, Mana et Foi : 1 au début de chaque combat, maximum 4, conservées entre les tours. Une carte ordinaire compatible produit 1 charge ; les cartes spéciales dépensent 2 ou 3 charges en plus de leur coût en énergie, sans en produire. Les réactions et pouvoirs ne produisent pas de charge. Les nouvelles cartes sont disponibles dans le deck initial (une par classe) et les récompenses. Les anciennes sauvegardes reçoivent 1 charge à leur chargement. Les illustrations principales sont servies en WebP.
+
+V0.27 — Quatre reliques de ressources (deux collectives, deux personnelles), bilan des contributions après les combats et animations de respiration respectant les préférences de mouvement réduit. Les anciennes sauvegardes restent chargeables ; le bilan est exact à partir du prochain combat commencé avec cette version.
+
+V0.29 — Quatre nouveaux pouvoirs, quatre rencontres à choix, réglages locaux de contraste, taille du texte et animations.
+
+V0.30 — Trois actions distinctes en phase II des boss ; effets sonores synthétiques facultatifs, désactivés par défaut.
+
+V0.32 : neuf cartes de spécialisation, variantes de couleur aux niveaux 10 et 20, musique synthétique optionnelle, récompenses de boss et tentative de reconnexion P2P des invités (hôte toujours présent).
+
+V0.33 : trois branches de talents par classe, deux paliers, quatre points par expédition après 1/3/5/7 victoires. Écran accessible depuis la carte, choix validés par le moteur commun via action room/talent. Aucun bonus permanent.
+
+## V0.34
+Deux boss possibles par acte, sélection déterministe par graine (bossForAct). Reine des ronces, Léviathan de corail, Architecte astral : actions de phase II annoncées, récompenses spécifiques, illustrations SVG originales. Les anciennes sauvegardes conservent le boss déjà présent. Prochaine priorité : cartes légendaires et synergies.
+
+V0.35 — Audit et ergonomie ordinateur
+- Version autonome : ouvrir le fichier HTML dans un navigateur moderne.
+- Version réseau : Node.js 20 ou plus ; lancer LANCER_SERVEUR.bat ou npm start.
+- Pour jouer à distance : déployer le serveur sur une adresse HTTPS publique, puis partager le lien du salon. Le créateur héberge le moteur en mode WebRTC ; le serveur central calcule les parties dans l'autre mode.
+- Test automatique : npm test (inclut test_v035.js, quatre clients et accès aux ressources HTTP).
+- Validation visuelle locale : Chromium, 1366x768, 1920x1080 et 2560x1440. Sur les écrans moins hauts, un défilement vertical peut rester nécessaire.
+- WebRTC sur Internet et migration de l'hôte restent à valider ; la signalisation seule ne garantit pas la connexion directe.
+
+V0.36 — 12 cartes légendaires, dont quatre pouvoirs. Vérification de session après inscription/connexion, erreurs réseau explicites et lancement Windows automatique.
+
+V0.37 — Lancement simplifié : ouvrir JOUER.bat après extraction complète. Adresse par défaut http://localhost:8080/. Le menu s'affiche avant la vérification de session ; les erreurs de démarrage sont affichées. Serveur central proposé par défaut. Voir LIRE_EN_PREMIER.txt. Un hébergement HTTPS public reste indispensable pour jouer à distance sans configuration réseau particulière.
+
+
+V0.38 — Le lanceur Windows essaie automatiquement les ports suivants si le port prefere est occupe, puis demande un port libre au systeme. Il ouvre l'adresse effectivement verifiee. Le serveur public conserve la configuration PORT de l'hebergeur. Les comptes sont conserves dans data/ ; le stockage local du navigateur depend du port.
+
+V0.39 — Si le serveur confirme son demarrage mais que le controle HTTP echoue, le lanceur ne ferme plus le serveur. Il essaie plusieurs fois localhost et 127.0.0.1 avec une connexion HTTP directe. JOUER_SECOURS.bat lance directement le serveur sur un port libre, sans controle prealable, et affiche l'adresse exacte. N'utilisez qu'un seul lanceur a la fois pour ne pas lancer deux serveurs sur le meme dossier de donnees. Si la page ne charge pas, transmettez le message exact du navigateur et l'adresse affichee. Les comptes existants peuvent etre recuperes en copiant le dossier data apres avoir arrete l'ancien serveur. Le multijoueur a distance necessite toujours un serveur HTTPS public.
+
+V0.43 : voir LIRE_EN_PREMIER.txt pour les nouvelles options de lancement prive. Les anciennes indications sur un hebergement public concernent uniquement le deploiement public, qui n'est pas necessaire si un reseau prive chiffre autorise relie deja tous les joueurs.
+
+V0.44 : le panneau Defi quotidien propose une classe et une graine communes pour la date UTC. Trois modificateurs tournants. Les tentatives sont libres, seul le meilleur score par jour est conserve. Sauvegarde separee sur cet appareil ; palmares synchronise avec le compte connecte. Pas de classement mondial ni de progression de maitrise dans ce mode. Le reseau est inchange.
+
+V0.45 - LE NEANT SANS FIN
+Apres le boss de la salle 15 : terminer en victoire ou poursuivre cinq salles.
+Les choix en multijoueur utilisent le vote majoritaire (egalite : hote).
+Une carte legendaire est proposee apres chaque boss si le deck n'est pas plein.
+Les boss suivants offrent une relique (ou des soins), +4 PV max et 25 % de soins.
+La victoire classique reste acquise en cas de defaite ulterieure. Le record est
+la plus haute salle atteinte. Les defis quotidiens restent limites a 15 salles.
+Limites techniques : 1 000 000 salles, 300 cartes par deck en mode infini.
+Le lanceur et la connexion privee restent inchanges. Garder une copie du dossier
+data et du fichier .local-port de l'installation precedente pour la migration.
+
+V0.46 - MONDES ETENDUS
+Chaque nouvelle expedition : 10 combats ordinaires ou elites, deux etapes de preparation aux salles 4 et 9, puis un boss (13, 26, 39).
+Tous les heros, meme a terre, reviennent a 100 % de PV apres chaque boss. Les heros debout recuperent 5 % de leurs PV max apres chaque combat non-boss.
+Progression ennemie ralentie ; or normal 12, elite 24, boss 60 ; chances de cartes rares et legendaires ajustees ; 6 points de talents apres 4/9/14/19/24/29 victoires.
+Mode infini : cycles de 13 etapes. Les expeditions V0.45 deja sauvegardees gardent leur ancienne carte de 15 salles.
+Deux nouvelles reliques collectives et deux nouveaux evenements.
+
+
+V0.47 — Atlas des chemins
+Carte du monde courant, lieux nommés par biome, chemins courbes, légende et votes visibles. Les nouveaux parcours possèdent deux embranchements par salle hors jonctions et boss, avec dix combats et deux préparations obligatoires. Les cartes des sauvegardes antérieures sont conservées.
+
+V0.48 — Lieux approfondis
+Les nouvelles expeditions proposent des services de repos et de forge, des prix selon la rarete, des reliques chez le marchand et des rencontres propres a chaque monde. Un choix par heros au camp, a la forge et au tresor. Les anciennes sauvegardes restent compatibles.
+
+
+V0.49 — Sanctuaires et bibliothèques
+Nouvelles expéditions (locationsVersion:2) : les étapes de préparation proposent sanctuaire et bibliothèque en plus des autres lieux. Le sanctuaire propose 40 % de soins gratuits, +5 PV max pour 20 or ou Lanterne du pèlerin pour 35 or. Bibliothèque : une carte commune gratuite, rare 20 or, légendaire 40 or, ou retrait 15 or. Chaque héros choisit une seule action. Trois spécialités de marchand (généraliste, libraire -20 % sur les cartes, antiquaire trois reliques à 42 or). Événements rares thématiques (20 % des rencontres) : pacte du chêne, trésor des courants, manuscrit des étoiles. Trois reliques personnelles supplémentaires. Les anciennes cartes gardent leur format et restent compatibles. Lancement Windows et réseau inchangés ; sauvegarde cloud accepte les deux nouveaux lieux. Test test_v049.js.
+
+V0.50 — Empire de verre
+Nouvelles expéditions : quatre mondes, 52 étapes, 44 combats (40 combats normaux/élites et 4 boss). Boss aux étapes 13, 26, 39 et 52. Les soins complets après chaque boss et les deux préparations par monde sont conservés. Le mode infini commence après le quatrième boss. Les anciennes sauvegardes de trois mondes restent à 39 étapes (ou 15 pour les versions anciennes). Le quatrième monde comprend trois ennemis ordinaires, un élite, deux boss alternatifs, trois décors vectoriels et des lieux thématiques. Le défi quotidien suit le format de la nouvelle campagne. Les anciennes performances sont conservées jusqu'à un nouveau résultat sur la même date. Lanceur et réseau inchangés.
+
+
+V0.51 — Maîtrises de spécialisation
+Chaque spécialisation conserve son premier palier. Après le deuxième boss (ou le prochain boss éligible pour une sauvegarde ancienne), le héros débloque un passif supplémentaire et une carte légendaire exclusive, améliorable au camp ou à la forge. `specMastery` mémorise le palier pendant l’expédition. Les cartes ne sont pas ajoutées au pool générique. Les illustrations sont des variantes encadrées des cartes de spécialisation. Aucun changement réseau ou lanceur.
+
+V0.52 — Blocage persistant
+Rempart éternel (Gardien, rare, 2 énergies) conserve le blocage du lanceur entre les tours. Sanctuaire immuable (Clerc, légendaire, 3 énergies) le conserve pour tous les héros. Pouvoirs non cumulables, épuisés jusqu’au prochain combat. Amélioration : coût réduit de 1. La protection temporaire (ward) disparaît toujours au changement de tour. Le blocage restant et le pouvoir sont remis à zéro après la victoire ; les attributions de blocage sont conservées entre les tours tant que le pouvoir est actif.
+
+V0.53 — Sac de l'aventurier
+Nouvelle expédition : trois emplacements individuels, un objet de soin au départ. Utiliser les objets sans énergie pendant la phase d'action, avant de terminer son tour. Ils sont consommés définitivement. Des objets sont offerts après certains combats et vendus à l'étal d'alchimie du marchand. Récupérez le butin avant de choisir votre carte. Les anciennes sauvegardes restent inchangées : commencez une nouvelle partie pour profiter du sac. Le lancement Windows ne change pas.
+
+
+## V0.54 — Cartes neutres
+Huit cartes neutres disponibles dans les quatre pools de classe, donc récompenses et marchands. Deux cartes progressent de +2 par tour écoulé (bonus plafonné à +10). Esprit éveillé ajoute une pioche par tour (max +3), Résonance élémentaire renforce les applications de brûlure et de Givre, Concorde des voyageurs donne blocage et soins au groupe. Les pouvoirs sont épuisés jusqu’au combat suivant ; les cartes évolutives se réinitialisent par le compteur de tour. Les cartes neutres restent compatibles avec les ressources et passifs de classe.
+
+## V0.55 — Le Nécromancien
+Cinquième classe, 66 PV, Essence (1 à chaque Magie non réactive et non-pouvoir, maximum 4). Deck de départ de 10 cartes, 23 nouvelles cartes de base au total, toutes améliorables ; 6 talents, 3 spécialisations et 3 maîtrises légendaires. Les défis quotidiens existants gardent leur rotation historique pour éviter de modifier les défis déjà enregistrés.
+- Mort : une marque unique par ennemi commence à 0 %. Après chaque action ennemie (y compris garde ou malédiction), +1 point de pourcentage de PV max. La comparaison se fait sans arrondi (Mort × PV max >= PV restants × 100). Si le seuil est atteint, l’ennemi est vaincu après son action, jamais au moment de la pose ou de l’avancement. Le poison et la brûlure gardent leur priorité avant action. Les cartes d’avancement accélèrent la jauge ; le passif Mort ajoute +3 points aux avances, la maîtrise +2. Une seconde marque ne remet pas la jauge à zéro.
+- Invocation : familiers automatiques, PV individuels, dégâts avant les actions ennemies, interception des dégâts directs visant leur invocateur (excédent vers le héros et ses protections ; pas de transfert du poison/brûlure). Maximum 2, ou 3 avec la spécialisation (+4 PV et +1 dégât à la création, maîtrise +1 dégât). Les familiers survivants restent entre tours, salles et combats avec leurs PV actuels ; pas de soin automatique de leurs PV après boss. Nouvelle expédition = sac d’invocations vide.
+- Enchaînement arcanique : cartes à 0 énergie, pioche et énergie immédiates. Première carte gratuite du tour : +1 énergie, puis +1 carte avec la maîtrise. Limites initiales : 24 cartes jouées par tour pour le Nécromancien, 12 cartes en main, énergie issue des sorts plafonnée à 8 ; cartes de pioche et énergie désignées limitées à une utilisation par nom et par tour (version améliorée comprise).
+- L’interface montre la barre violette de Mort superposée à la vie, la valeur numérique de PV et les familiers dans le HUD. Progression de maîtrise, compte et sauvegarde mis à jour. 4 joueurs maximum parmi 5 classes ; serveur et lanceur existants.
+- Équilibrage expérimental : confirmer en expédition solo et coop complète. Les illustrations du Nécromancien sont vectorielles originales et les variantes sont recolorées.
+
+
+## V0.58 — La horde et les incantations
+Remplace les anciennes règles d'invocation V0.55 : une horde par Nécromancien, réserve de PV cumulable (60, 90 avec Invocation), +4 PV par renfort pour Invocation. Les PV restent entre les tours, pas entre combats. Aucun dégât automatique : les ordres d'attaque coûtent de l'énergie et profitent des PV actuels ; Écho du golem coûte 0 après un ordre ce tour.
+Mort automatique sur tous les ennemis au début du combat, 0 %, +1 point après chaque action ennemie (un seul effet même avec plusieurs Nécromanciens), seuil comparé aux PV actuels après l'action.
+Exhaust : les cartes de pioche immédiate et de gain d'énergie immédiat/différé quittent la rotation du combat après usage, par exemplaire, puis reviennent au prochain combat. Les pouvoirs restent inchangés. Réserve du lendemain : 1 énergie, pioche 2, +2 énergie au prochain tour.
+Ombrelame : Écho des venins et Requiem toxique font déclencher le poison ennemi 2 ou 3 fois avant son action, plafonné à 3, tant qu'un porteur du pouvoir est debout. Les charges ne diminuent pas et les dégâts sont crédités à leurs sources.
+Les sauvegardes V0.55 en cours de combat fusionnent les anciens familiers en une horde plafonnée. Une nouvelle expédition est conseillée pour le nouveau deck initial. Le lanceur et le réseau sont inchangés.
+
+V0.58 : Arène PvP. Bouton Arène PvP en haut du menu. Choisir 1v1 ou 2v2. En local, les joueurs partagent le même écran et sélectionnent leur héros actif. En réseau, tous ouvrent le même serveur, créent/rejoignent l'arène avec son code ; les premières places sont Azur, les suivantes Pourpre. Le créateur démarre le BO3 puis lance la manche suivante. Les decks sont indépendants de la campagne. Les parties d'arène ne sont pas sauvegardées. La connexion entre domiciles reste à mettre en place.
+
+V0.58 : personnalisation des decks (10 cartes, 2 exemplaires maximum, une Frappe et une Garde), 12 spécialisations PvP et trois décors alternés. Historique local des 40 derniers matchs. BO3 et bonus de compensation inchangés.
+
+## V0.59 — Draft de classe en PvP
+Lancer Arène PvP, choisir le format et les classes/spécialisations, puis commencer la sélection. Chaque joueur a 3 Frappes et 3 Gardes, choisit une carte parmi trois à neuf reprises, et garde le deck de 15 cartes pour tout le BO3. Chaque classe possède neuf cartes exclusives. Maximum deux exemplaires par carte de classe. PV identiques à la campagne, bonus du deuxième camp et alternance conservés. En réseau, chaque joueur effectue ses propres choix sur le serveur commun. Le mode privé entre domiciles reste inchangé. Le nouvel équilibrage doit être confirmé en parties réelles.
+
+## V0.60 — Pouvoirs et spécialisations PvP
+17 nouvelles cartes d’arène : cinq pouvoirs Exhaust accessibles à leur classe et douze légendaires réservées à leur spécialisation. Les decks restent à 15 cartes, 3 Frappes + 3 Gardes + 9 choix parmi trois, maximum deux exemplaires par carte de classe. Les pouvoirs sont réinitialisés à chaque manche, pas de cumul pour un même effet. Le marquage ajoute 3 dégâts au prochain impact allié. Les nouvelles cartes réutilisent des illustrations existantes. Équilibrage expérimental, campagne et réseau privé inchangés.
+
+## V0.61 — Prototype 3D
+La vue 3D est activée par défaut. Paramètres > Champ de bataille 3D (prototype) permet de revenir à la vue 2D. Rotation et zoom via les boutons au-dessus du terrain. Les cartes et la sélection des cibles restent dans les panneaux habituels. Rendu WebGL natif, avec secours logiciel Canvas ; Three.js n'est pas encore intégré. Aucun logiciel supplémentaire nécessaire. Les graphismes sont provisoires. Les comptes et sauvegardes utilisent le même format qu'en V0.60.
+
+## V0.62 — Graphismes 2,5D
+Scène fixe : héros à gauche, adversaires à droite, cartes et intentions toujours interactives. Les modèles en volume sont des maillages originaux projetés en images transparentes, sans dépendance WebGL ni Three.js. Pour retrouver les anciennes illustrations, désactivez Graphismes 2,5D dans Paramètres. JOUER.bat inchangé.
+
+## V0.63 — Silhouettes et main dynamique
+Modèles arrondis et détaillés, cadrage amélioré, cartes en éventail sur grand écran, animations de pioche et indicateur de retrait de cartes. La vue reste fixe, les règles inchangées. Le rendu 2D reste accessible dans les paramètres. Aucun module externe nécessaire.
+
+V0.64 : pour le jeu à distance, voir LIRE_EN_PREMIER.txt. Nouvelle option 5 du lanceur sur un réseau privé déjà configuré et autorisé. Les liens d'invitation vérifient le serveur et le salon coopératif ou PvP. Aucun service de liaison Internet n'est livré ou déployé.

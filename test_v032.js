@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {createEngine,CLASS,C,ENEMIES,BOSS_RELICS,bossMove,mergeHistory,ascensionUnlocked,DIFFICULTIES}=require('./engine');
+for(const [cls,id] of Object.entries({guardian:'rallyGuard',shadow:'shadowCounter',arcanist:'frostCounter',cleric:'dawnCounter'})){
+ const e=createEngine({legacyCampaign:true,actRelics:false}),g=e.startGame([cls],false,88),p=g.players[0];assert(CLASS[cls].pool.includes(id));assert(C[id].react&&C[id+'+']);p.hand=[id];p.conc=1;p.hp-=10;g.enemies[0].hp=g.enemies[0].max=200;e.endPrep();assert.equal(g.phase,'react');assert(e.queueCard(p.id,0,g.enemies[0].id));assert.equal(p.conc,1);assert(g.cardEvents.some(x=>x.cid===id));assert.equal(g.phase,'plan');
+}
+for(const [depth,id,intent] of [[2,'eliteOak','eliteRoots'],[7,'eliteTide','eliteToxin'],[12,'eliteVoid','eliteSilence']]){
+ const e=createEngine({legacyCampaign:true,actRelics:false}),g=e.startGame(['guardian'],false,88),p=g.players[0];let node=g.map[depth-1][1];node.type='elite';g.phase='map';g.mapChoices=[[node.id]];assert(e.chooseNode(node.id));const mob=g.enemies[0];assert.equal(mob.type,id);assert.equal(mob.intent,intent);assert(bossMove(mob,e.difficulty()));mob.hp-=10;p.hand=[];p.conc=2;const hp=mob.hp;e.endPrep();assert(g.cardEvents.some(x=>x.enemy&&x.pid===mob.id));if(id==='eliteOak'){assert(mob.hp>hp&&mob.block>0)}if(id==='eliteTide')assert(p.status.poison>=1);if(id==='eliteVoid')assert.equal(p.conc,2);
+}
+for(const depth of [5,10,15]){const e=createEngine({legacyCampaign:true,actRelics:false}),g=e.startGame(['guardian'],false,42),p=g.players[0];g.depth=depth;g.enemies[0].hp=1;p.hand=['heavy'];assert(e.queueCard(p.id,0,g.enemies[0].id));assert(g.relics.some(r=>r.id===BOSS_RELICS[depth/5-1].id));}
+const r={id:'42:local',at:10,depth:15,result:'win',difficulty:'normal',classes:['guardian'],damage:123,blocked:34,healed:5};assert.equal(ascensionUnlocked({history:[r]}),1);assert.equal(ascensionUnlocked({history:[{...r,difficulty:'asc3'}]}),4);assert.equal(ascensionUnlocked({history:[{...r,result:'lose'}]}),0);assert.equal(mergeHistory([r],[r]).length,1);assert.equal(mergeHistory([{...r,depth:3}]).length,0);assert.equal(DIFFICULTIES.asc5.ascension,5);
+assert(fs.readFileSync('accounts.js','utf8').includes('result.history=mergeHistory'));assert(fs.readFileSync('server.js','utf8').includes('Ascension verrouillée'));console.log('PASS V0.32 : élites, quatre réactions, trois reliques de boss, ascensions, historique dédupliqué.');

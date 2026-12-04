@@ -1,0 +1,27 @@
+CHRONIQUES DU NEANT V0.66 — DEMARRAGE SIMPLE
+
+Double-cliquez sur JOUER.bat :
+1 : Jouer avec un ami (assistant visuel pour Internet)
+2 : Solo hors ligne
+3 : Solo avec comptes locaux (Node.js requis)
+4 : Options avancees (meme Wi-Fi ou reseau prive deja configure)
+
+Pour Internet sans VPN : ouvrez JOUER_EN_LIGNE.bat ou REJOINDRE.html.
+Si vous avez un lien HTTPS, collez-le ; sinon choisissez la preparation du serveur.
+Le responsable doit deployer le serveur une fois. Le ZIP ne le fait pas automatiquement.
+Les invites peuvent ouvrir directement le lien dans leur navigateur, sans installer le jeu.
+Le code de groupe (identifiant amis) est distinct du compte individuel.
+Ne partagez pas de mots de passe dans les liens.
+
+POUR JOUER ENSEMBLE
+Un seul ordinateur doit heberger. Sur le meme reseau local de confiance, ou sur un reseau prive chiffre deja configure et autorise (pour des domiciles differents), choisissez l'option 1 du menu avance. Choisissez l'interface correspondant a ce reseau, et laissez la console ouverte. Node.js 20+ doit etre installe sur ce PC uniquement. Ouvrez OUVRIR_LE_JEU.url lorsque JEU PRET apparait. Creez un salon en mode Serveur central et copiez le lien du salon. Les invites ouvrent directement ce lien dans leur navigateur, ou utilisent l'option 2. Ils ne demarrent pas de serveur. Chacun peut creer son propre compte sur ce serveur commun.
+
+IMPORTANT : le jeu ne cree pas de reseau prive ni de tunnel Internet. Une adresse privee seule ne permet pas de joindre un autre domicile. Pour cela, utilisez un reseau prive chiffre configure avec l'accord de votre responsable et les personnes de confiance. Ne faites pas de redirection de port sur la box, ne desactivez pas le pare-feu, n'exposez pas le serveur sur Internet. En cas de blocage reseau, demandez a l'administrateur du reseau. HTTP est reserve au reseau de confiance ; utilisez un mot de passe propre au jeu, jamais un mot de passe reutilise. Les codes de salon ne constituent pas une protection reseau. Seules les personnes autorisees sur le reseau doivent pouvoir y acceder.
+
+SAUVEGARDES
+Arretez l'ancien serveur avant de copier son dossier data et son fichier .local-port dans le nouveau dossier, sans ecraser des donnees plus recentes. Les comptes sont stockes sur le PC serveur ; changer de PC serveur ne transfere pas automatiquement les comptes. Les sauvegardes locales du navigateur sont liees a l'adresse et au port. Le mode prive garde son propre port par adresse, sans modifier .local-port. Ne lancez pas plusieurs serveurs simultanement sur le meme dossier data. Fermer le serveur interrompt les parties ; la reprise d'une expedition serveur central apres arret n'est pas encore implementee.
+
+V0.64 - JOUER DEPUIS DES DOMICILES DIFFERENTS
+Le mode 5 de MENU_AVANCE.bat (ou DISTANCE.bat) est destine a un reseau prive chiffre deja configure et autorise par les responsables des reseaux des participants. Le lanceur ne cree pas de tunnel et ne modifie ni le pare-feu, ni la box, ni les controles parentaux. Le nom de l'interface virtuelle est seulement un indice : demandez a l'administrateur de confirmer que c'est bien le reseau prive partage, avec des droits limites aux joueurs connus. Si aucune interface n'apparait, la liaison doit d'abord etre configuree par le responsable. Aucun service externe n'est fourni ni deploye.
+Une fois cette liaison active, seul l'hote lance le mode 5, choisit l'interface autorisee, puis ouvre OUVRIR_LE_JEU.url apres JEU PRET. Il cree une expedition ou une arene 1v1/2v2 et clique Copier le lien. Les invites ouvrent ce lien dans leur navigateur sur le meme reseau prive autorise, puis choisissent leur personnage. La nouvelle page d'invitation controle le serveur et l'ouverture du salon. Elle ne contient ni mot de passe ni jeton de session. Les invites ne lancent aucun serveur. Le PC hote reste allume.
+Le port prive est conserve par adresse si disponible. Si le reseau change ou si le serveur est arrete, un ancien lien peut ne plus fonctionner. Le mode 5 ne constitue pas un VPN, un relais Internet ou un hebergement. Les tests simulent des clients distincts sur un serveur prive local ; aucun test entre deux domiciles ni sur Windows n'a ete effectue dans cet environnement.
